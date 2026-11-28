@@ -1,6 +1,8 @@
 # syntax=docker/dockerfile:1
-# Coolify variant: builds this repo and exposes the stdio MCP server over SSE
-# via supergateway on 0.0.0.0:8080 (endpoint: /sse) for MetaMCP.
+# Coolify variant: builds this repo and exposes the stdio MCP server over
+# stateful Streamable HTTP via supergateway on 0.0.0.0:8080 (endpoint: /mcp) for MetaMCP.
+# Stateful mode keys the child process to the MCP session id and only reaps it
+# at sessionTimeout, so camoufox browser sessions survive between calls.
 
 FROM node:22-bookworm AS builder
 
@@ -45,5 +47,5 @@ COPY --from=builder --chown=myappuser:myappuser /root/.cache/camoufox /home/myap
 ENV PORT=8080
 EXPOSE 8080
 
-# supergateway bridges stdio <-> SSE and listens on all interfaces.
-ENTRYPOINT ["/usr/bin/tini", "-g", "--", "xvfb-run", "-a", "--server-args=-screen 0 1280x1024x24", "supergateway", "--stdio", "node dist/index.js", "--port", "8080", "--host", "0.0.0.0"]
+# supergateway bridges stdio <-> stateful Streamable HTTP and listens on all interfaces.
+ENTRYPOINT ["/usr/bin/tini", "-g", "--", "xvfb-run", "-a", "--server-args=-screen 0 1280x1024x24", "supergateway", "--stdio", "node dist/index.js", "--outputTransport", "streamableHttp", "--stateful", "--sessionTimeout", "3600000", "--port", "8080", "--host", "0.0.0.0"]
