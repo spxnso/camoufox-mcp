@@ -48,4 +48,4 @@ ENV PORT=8080
 EXPOSE 8080
 
 # supergateway bridges stdio <-> stateful Streamable HTTP and listens on all interfaces.
-ENTRYPOINT ["/usr/bin/tini", "-g", "--", "xvfb-run", "-a", "--server-args=-screen 0 1280x1024x24", "supergateway", "--stdio", "node dist/index.js", "--outputTransport", "streamableHttp", "--stateful", "--sessionTimeout", "3600000", "--port", "8080", "--host", "0.0.0.0"]
+ENTRYPOINT ["/usr/bin/tini", "-g", "--", "xvfb-run", "-a", "--server-args=-screen 0 1280x1024x24", "supergateway", "--stdio", "node dist/index.js", "--outputTransport", "streamableHttp", "--stateful", "--sessionTimeout", "600000", "--port", "8080", "--host", "0.0.0.0"]
